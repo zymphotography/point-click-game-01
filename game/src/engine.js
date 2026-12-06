@@ -7,25 +7,30 @@ import { drawScene } from './art.js';
 
 const SATCHEL_TOP = SCENE_HEIGHT + 48;
 const SATCHEL_LEFT = 880;
-const SLOT_WIDTH = 128;
+const SLOT_PITCH = 128;
+const SLOT_WIDTH = 112;
 const SLOT_HEIGHT = 92;
 
 function satchelSlotAt(game, x, y) {
   if (y < SATCHEL_TOP || y > SATCHEL_TOP + SLOT_HEIGHT) return null;
-  const index = Math.floor((x - SATCHEL_LEFT) / SLOT_WIDTH);
-  if (index < 0 || index >= game.satchel.length) return null;
+  const offset = x - SATCHEL_LEFT;
+  if (offset < 0) return null;
+  // The slots are 112 wide on a 128 pitch: clicks landing in the 16px gap
+  // between two slots select nothing.
+  if (offset % SLOT_PITCH >= SLOT_WIDTH) return null;
+  const index = Math.floor(offset / SLOT_PITCH);
+  if (index >= game.satchel.length) return null;
   return game.satchel[index];
 }
 
 export function createEngine(canvas) {
   const ctx = canvas.getContext('2d');
   const game = freshGame();
-  const view = { wrenX: 430, walking: false, hover: null, timeMs: 0 };
+  const view = { wrenX: 430, walking: false, hover: null, timeMs: 0, posed: false };
   let targetX = null;
   let pendingAction = null;
   let lastTick = performance.now();
   let startedAt = performance.now();
-  let pausedSeconds = 0;
 
   function canvasPoint(event) {
     const rect = canvas.getBoundingClientRect();
@@ -56,10 +61,10 @@ export function createEngine(canvas) {
     Object.assign(game, newGame);
     view.wrenX = 430;
     view.walking = false;
+    view.posed = false;
     targetX = null;
     pendingAction = null;
     startedAt = performance.now();
-    pausedSeconds = 0;
   }
 
   // The three stills the dossier carries: start, mid-story, and the win.
@@ -79,7 +84,8 @@ export function createEngine(canvas) {
       mid.satchel = [ITEMS.oil.id, ITEMS.key.id, ITEMS.matches.id];
       mid.line = { speaker: 'WREN', text: 'The radio crackles a sea shanty. Somewhere, a sailor hums along.' };
       reset(mid);
-      view.wrenX = 545;
+      view.posed = true;
+      view.wrenX = 450;
       return;
     }
     if (shot === 'end') {
@@ -105,6 +111,7 @@ export function createEngine(canvas) {
 
   function onClick(event) {
     const { x, y } = canvasPoint(event);
+    view.posed = false;
     if (game.won) {
       reset(freshGame());
       return;
@@ -126,7 +133,8 @@ export function createEngine(canvas) {
     const elapsed = Math.min((now - lastTick) / 1000, 0.1);
     lastTick = now;
     view.timeMs = now;
-    if (!game.won) game.seconds = Math.floor((now - startedAt) / 1000) + pausedSeconds;
+    // A posed screenshot holds its seconds; live play counts from the start.
+    if (!game.won && !view.posed) game.seconds = Math.floor((now - startedAt) / 1000);
     if (view.walking && targetX !== null) {
       const gap = targetX - view.wrenX;
       const stride = WALK_SPEED * elapsed;

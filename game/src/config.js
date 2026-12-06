@@ -30,9 +30,9 @@ export const PALETTE = {
 
 // Where Wren stands when she walks to a hotspot (canvas coordinates).
 export const HOTSPOTS = [
-  { id: 'lamp', label: 'Great Lamp', x: 838, y: 150, w: 150, h: 380, standX: 800, standY: 500 },
+  { id: 'lamp', label: 'Great Lamp', x: 838, y: 120, w: 150, h: 380, standX: 800, standY: 500 },
   { id: 'drawer', label: 'Desk Drawer', x: 190, y: 400, w: 215, h: 118, standX: 300, standY: 500 },
-  { id: 'radio', label: 'Old Radio', x: 480, y: 318, w: 150, h: 82, standX: 555, standY: 500 },
+  { id: 'radio', label: 'Old Radio', x: 480, y: 318, w: 150, h: 82, standX: 450, standY: 500 },
   { id: 'window', label: 'Round Window', x: 470, y: 88, w: 260, h: 240, standX: 600, standY: 500 },
   { id: 'cat', label: 'Pip the Cat', x: 640, y: 520, w: 165, h: 72, standX: 720, standY: 500 },
 ];

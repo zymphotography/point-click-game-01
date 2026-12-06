@@ -103,7 +103,8 @@ export function useItemOn(game, itemId, hotspotId) {
       say(game, 'WREN', 'The lamp catches — gold spills across the room!');
       return true;
     }
-    say(game, 'WREN', 'Nothing to light yet. The wick is still dry.');
+    if (game.step === 1) say(game, 'WREN', 'The wick is oiled and waiting — but the matches are still locked in the drawer.');
+    else say(game, 'WREN', 'Nothing to light yet. The wick is still dry.');
     return true;
   }
 

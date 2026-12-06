@@ -76,6 +76,15 @@ describe('wrong pairings', () => {
     assert.equal(changed, false);
     assert.equal(game.moves, 0);
   });
+
+  it('matches on the lamp before the drawer is open say where they are', () => {
+    const game = freshGame();
+    useItemOn(game, 'oil', 'lamp');
+    game.satchel = [...game.satchel, 'matches'];
+    useItemOn(game, 'matches', 'lamp');
+    assert.match(game.line.text, /locked in the drawer/);
+    assert.equal(game.lit, false);
+  });
 });
 
 describe('the room remembers', () => {
